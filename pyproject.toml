@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "industrial-automation-prototype"
+version = "0.1.0"
+description = "Protótipo de automação digital para inspeção de peças e gestão de armazenamento"
+authors = [
+    { name = "Seu Nome", email = "seu.email@example.com" },
+]
+readme = "README.md"
+requires-python = ">=3.12"
+keywords = ["automação", "indústria", "qualidade", "python"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
+
+[project.optional-dependencies]
+tests = [
+    "pytest>=7.4",
+    "pytest-cov>=4.1",
+    "coverage[toml]>=7.4",
+]
+
+[tool.pytest.ini_options]
+addopts = "--strict-config --strict-markers -ra"
+testpaths = ["tests"]
+
+[tool.coverage.run]
+branch = true
+source = ["industrial_automation"]
+command_line = "-m pytest"
+
+[tool.coverage.report]
+show_missing = true
+precision = 2
+fail_under = 100
+

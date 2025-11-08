@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Automação Digital - Gestão de Peças</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font-family: "Segoe UI", Tahoma, sans-serif;
+        background-color: #0f172a;
+        color: #e2e8f0;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+      }
+
+      header {
+        background: linear-gradient(135deg, #2563eb, #10b981);
+        padding: 2rem 1rem;
+        text-align: center;
+        color: #0f172a;
+      }
+
+      header h1 {
+        margin: 0 0 0.5rem;
+        font-size: clamp(1.8rem, 4vw, 2.4rem);
+      }
+
+      header p {
+        margin: 0;
+        font-size: 1rem;
+      }
+
+      main {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        gap: 1.5rem;
+        padding: 1.5rem;
+      }
+
+      nav {
+        background: rgba(15, 23, 42, 0.7);
+        border-radius: 16px;
+        padding: 1.5rem;
+        box-shadow: 0 20px 45px rgba(15, 23, 42, 0.35);
+        position: sticky;
+        top: 1.5rem;
+        align-self: flex-start;
+      }
+
+      nav h2 {
+        margin-top: 0;
+        font-size: 1.25rem;
+      }
+
+      nav button {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        margin-bottom: 0.75rem;
+        border: none;
+        border-radius: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        background: rgba(37, 99, 235, 0.35);
+        color: #e2e8f0;
+        transition: transform 0.2s ease, background 0.2s ease;
+      }
+
+      nav button:hover,
+      nav button.active {
+        transform: translateY(-1px);
+        background: rgba(16, 185, 129, 0.6);
+      }
+
+      section {
+        background: rgba(15, 23, 42, 0.65);
+        border-radius: 18px;
+        padding: 2rem;
+        box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+        transition: opacity 0.3s ease-in-out;
+      }
+
+      section.hidden {
+        display: none;
+      }
+
+      form {
+        display: grid;
+        gap: 1rem;
+      }
+
+      label {
+        display: flex;
+        flex-direction: column;
+        font-weight: 600;
+        color: #93c5fd;
+      }
+
+      input,
+      select {
+        margin-top: 0.35rem;
+        padding: 0.6rem 0.75rem;
+        border-radius: 8px;
+        border: 1px solid rgba(148, 163, 184, 0.3);
+        background: rgba(15, 23, 42, 0.85);
+        color: inherit;
+      }
+
+      .submit-button {
+        background: linear-gradient(135deg, #2563eb, #22d3ee);
+        color: #0f172a;
+        border: none;
+        padding: 0.85rem 1.1rem;
+        font-weight: 700;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: transform 0.2s ease;
+      }
+
+      .submit-button:hover {
+        transform: translateY(-2px);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1rem;
+      }
+
+      th,
+      td {
+        border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+        padding: 0.6rem 0.75rem;
+        text-align: left;
+      }
+
+      th {
+        background: rgba(37, 99, 235, 0.2);
+        color: #bfdbfe;
+      }
+
+      .message {
+        margin-top: 1rem;
+        padding: 0.9rem 1rem;
+        border-radius: 12px;
+        background: rgba(16, 185, 129, 0.25);
+        color: #bbf7d0;
+      }
+
+      .message.error {
+        background: rgba(248, 113, 113, 0.25);
+        color: #fecaca;
+      }
+
+      @media (max-width: 960px) {
+        main {
+          grid-template-columns: 1fr;
+        }
+
+        nav {
+          position: static;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Gestão de Peças</h1>
+      <p>
+        Protótipo interativo para inspeção de qualidade, armazenamento e relatórios.
+      </p>
+    </header>
+    <main>
+      <nav>
+        <h2>Menu Interativo</h2>
+        <button data-target="register" class="active">Cadastrar nova peça</button>
+        <button data-target="list">Listar peças aprovadas/reprovadas</button>
+        <button data-target="remove">Remover peça cadastrada</button>
+        <button data-target="boxes">Listar caixas fechadas</button>
+        <button data-target="report">Gerar relatório final</button>
+      </nav>
+
+      <section id="register" class="panel">
+        <h2>Cadastro de Peça</h2>
+        <p>
+          Preencha os dados da peça. A inspeção de qualidade é executada
+          automaticamente segundo os critérios definidos pela engenharia.
+        </p>
+        <form id="register-form">
+          <label>
+            ID da peça
+            <input name="identifier" required placeholder="EX: PC-001" />
+          </label>
+          <label>
+            Peso (gramas)
+            <input name="weight" type="number" step="0.1" required />
+          </label>
+          <label>
+            Comprimento (cm)
+            <input name="length" type="number" step="0.1" required />
+          </label>
+          <label>
+            Cor
+            <select name="color" required>
+              <option value="" selected>Selecione a Cor</option>
+              <option value="amarelo">Amarelo</option>
+              <option value="azul">Azul</option>
+              <option value="cinza">Cinza</option>
+              <option value="laranja">Laranja</option>
+              <option value="preto">Preto</option>
+              <option value="vermelho">Vermelho</option>
+              <option value="verde">Verde</option>
+            </select>
+          </label>
+          <button class="submit-button" type="submit">Cadastrar peça</button>
+        </form>
+        <div id="register-feedback"></div>
+      </section>
+
+      <section id="list" class="panel hidden">
+        <h2>Peças Aprovadas e Reprovadas</h2>
+        <div id="pieces-approved"></div>
+        <div id="pieces-rejected" style="margin-top: 1.5rem"></div>
+      </section>
+
+      <section id="remove" class="panel hidden">
+        <h2>Remover Peça</h2>
+        <form id="remove-form">
+          <label>
+            Informe o ID da peça
+            <input name="identifier" required placeholder="EX: PC-001" />
+          </label>
+          <button class="submit-button" type="submit">Remover</button>
+        </form>
+        <div id="remove-feedback"></div>
+      </section>
+
+      <section id="boxes" class="panel hidden">
+        <h2>Caixas Fechadas</h2>
+        <div id="boxes-content"></div>
+      </section>
+
+      <section id="report" class="panel hidden">
+        <h2>Relatório Consolidado</h2>
+        <div id="report-content"></div>
+      </section>
+    </main>
+
+    <script>
+      const STORAGE_KEY = "industrial-automation-prototype";
+      const QUALITY_CRITERIA = {
+        weightMin: 95,
+        weightMax: 105,
+        lengthMin: 10,
+        lengthMax: 20,
+        allowedColors: ["azul", "verde"],
+      };
+      const BOX_CAPACITY = 10;
+
+      function loadState() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            return { records: [] };
+          }
+          const parsed = JSON.parse(raw);
+          return {
+            records: Array.isArray(parsed.records) ? parsed.records : [],
+          };
+        } catch (err) {
+          console.warn("Não foi possível ler o armazenamento local", err);
+          return { records: [] };
+        }
+      }
+
+      function persistState(state) {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      function inspectPiece(piece) {
+        const reasons = [];
+
+        if (piece.weight < QUALITY_CRITERIA.weightMin || piece.weight > QUALITY_CRITERIA.weightMax) {
+          reasons.push("Peso fora da faixa aceitável (95g a 105g)");
+        }
+        const normalizedColor = piece.color.trim().toLowerCase();
+        if (!QUALITY_CRITERIA.allowedColors.includes(normalizedColor)) {
+          reasons.push("Cor não permitida (somente azul ou verde)");
+        }
+        if (piece.length < QUALITY_CRITERIA.lengthMin || piece.length > QUALITY_CRITERIA.lengthMax) {
+          reasons.push("Comprimento fora da faixa aceitável (10cm a 20cm)");
+        }
+
+        return {
+          approved: reasons.length === 0,
+          reasons,
+        };
+      }
+
+      function buildBoxes(records) {
+        const approvedPieces = records
+          .filter((record) => record.approved)
+          .map((record) => record.piece);
+        const boxes = [];
+        for (let index = 0; index < approvedPieces.length; index += BOX_CAPACITY) {
+          const chunk = approvedPieces.slice(index, index + BOX_CAPACITY);
+          boxes.push({ id: boxes.length + 1, capacity: BOX_CAPACITY, pieces: chunk });
+        }
+        if (boxes.length === 0) {
+          boxes.push({ id: 1, capacity: BOX_CAPACITY, pieces: [] });
+        }
+        return boxes;
+      }
+
+      function renderTable(container, records, title, showReasons = false) {
+        if (records.length === 0) {
+          container.innerHTML = `<p>Nenhuma peça ${title.toLowerCase()}.</p>`;
+          return;
+        }
+        const head = `
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Peso (g)</th>
+                <th>Cor</th>
+                <th>Comprimento (cm)</th>
+                ${showReasons ? "<th>Motivos</th>" : ""}
+              </tr>
+            </thead>
+            <tbody>
+        `;
+        const rows = records
+          .map((record) => {
+            const { piece, reasons = [] } = record;
+            return `
+              <tr>
+                <td>${piece.identifier}</td>
+                <td>${piece.weight}</td>
+                <td>${piece.color}</td>
+                <td>${piece.length}</td>
+                ${showReasons ? `<td>${reasons.join("; ")}</td>` : ""}
+              </tr>
+            `;
+          })
+          .join("");
+        container.innerHTML = `${head}${rows}</tbody></table>`;
+      }
+
+      function renderBoxes(container, boxes) {
+        const closed = boxes.filter((box) => box.pieces.length >= box.capacity);
+        if (closed.length === 0) {
+          container.innerHTML = "<p>Nenhuma caixa fechada até o momento.</p>";
+          return;
+        }
+        container.innerHTML = closed
+          .map((box) => {
+            const identifiers = box.pieces.map((piece) => piece.identifier).join(", ");
+            return `<div class="message">Caixa ${box.id} (capacidade ${box.capacity}) - Peças: ${identifiers}</div>`;
+          })
+          .join("");
+      }
+
+      function renderReport(container, state) {
+        const boxes = buildBoxes(state.records);
+        const approvedTotal = state.records.filter((r) => r.approved).length;
+        const rejectedTotal = state.records.filter((r) => !r.approved).length;
+        const closedBoxes = boxes.filter((box) => box.pieces.length >= box.capacity).length;
+
+        const rejectedDetails = state.records
+          .filter((r) => !r.approved)
+          .map(
+            (record) => `<li><strong>${record.piece.identifier}</strong>: ${record.reasons.join("; ")}</li>`
+          )
+          .join("");
+
+        container.innerHTML = `
+          <div class="message">
+            <p><strong>Total de peças aprovadas:</strong> ${approvedTotal}</p>
+            <p><strong>Total de peças reprovadas:</strong> ${rejectedTotal}</p>
+            <p><strong>Quantidade de caixas utilizadas:</strong> ${boxes.filter((box) => box.pieces.length > 0).length}</p>
+            <p><strong>Caixas fechadas:</strong> ${closedBoxes}</p>
+          </div>
+          <h3>Detalhes das reprovações</h3>
+          ${rejectedTotal === 0 ? "<p>Nenhuma peça reprovada.</p>" : `<ul>${rejectedDetails}</ul>`}
+        `;
+      }
+
+      function createMessage(message, isError = false) {
+        return `<div class="message ${isError ? "error" : ""}">${message}</div>`;
+      }
+
+      const state = loadState();
+
+      function refreshListPanels() {
+        const approvedContainer = document.getElementById("pieces-approved");
+        const rejectedContainer = document.getElementById("pieces-rejected");
+        const boxesContainer = document.getElementById("boxes-content");
+        const reportContainer = document.getElementById("report-content");
+
+        renderTable(
+          approvedContainer,
+          state.records.filter((record) => record.approved),
+          "aprovada",
+        );
+        renderTable(
+          rejectedContainer,
+          state.records.filter((record) => !record.approved),
+          "reprovada",
+          true,
+        );
+        renderBoxes(boxesContainer, buildBoxes(state.records));
+        renderReport(reportContainer, state);
+      }
+
+      document.getElementById("register-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const form = event.target;
+        const piece = {
+          identifier: form.identifier.value.trim(),
+          weight: Number(form.weight.value),
+          length: Number(form.length.value),
+          color: form.color.value,
+        };
+
+        if (!piece.identifier) {
+          document.getElementById("register-feedback").innerHTML = createMessage(
+            "O identificador da peça é obrigatório.",
+            true,
+          );
+          return;
+        }
+
+        if (!piece.color) {
+          document.getElementById("register-feedback").innerHTML = createMessage(
+            "Selecione uma cor para prosseguir.",
+            true,
+          );
+          return;
+        }
+
+        const existing = state.records.find((record) => record.piece.identifier === piece.identifier);
+        if (existing) {
+          document.getElementById("register-feedback").innerHTML = createMessage(
+            "Já existe uma peça cadastrada com este ID.",
+            true,
+          );
+          return;
+        }
+
+        if (Number.isNaN(piece.weight) || Number.isNaN(piece.length)) {
+          document.getElementById("register-feedback").innerHTML = createMessage(
+            "Peso e comprimento devem ser numéricos.",
+            true,
+          );
+          return;
+        }
+
+        const inspection = inspectPiece(piece);
+        state.records.push({ piece, approved: inspection.approved, reasons: inspection.reasons });
+        persistState(state);
+        refreshListPanels();
+        form.reset();
+        document.getElementById("register-feedback").innerHTML = inspection.approved
+          ? createMessage("Peça aprovada e armazenada com sucesso!")
+          : createMessage(
+              `Peça reprovada: ${inspection.reasons.join("; ")}`,
+              true,
+            );
+      });
+
+      document.getElementById("remove-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const identifier = event.target.identifier.value.trim();
+        const index = state.records.findIndex((record) => record.piece.identifier === identifier);
+        if (index === -1) {
+          document.getElementById("remove-feedback").innerHTML = createMessage(
+            "Peça não encontrada.",
+            true,
+          );
+          return;
+        }
+        state.records.splice(index, 1);
+        persistState(state);
+        refreshListPanels();
+        event.target.reset();
+        document.getElementById("remove-feedback").innerHTML = createMessage(
+          "Peça removida com sucesso.",
+        );
+      });
+
+      document.querySelectorAll("nav button").forEach((button) => {
+        button.addEventListener("click", () => {
+          document.querySelectorAll("nav button").forEach((btn) => btn.classList.remove("active"));
+          document.querySelectorAll("section.panel").forEach((section) => section.classList.add("hidden"));
+          button.classList.add("active");
+          document.getElementById(button.dataset.target).classList.remove("hidden");
+          refreshListPanels();
+        });
+      });
+
+      refreshListPanels();
+    </script>
+  </body>
+</html>
+
